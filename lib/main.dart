@@ -1,66 +1,78 @@
+// import 'package:dummy_app/screens/home_screen.dart';
+import 'package:dummy_app/screens/splash_screen.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'theme/app_theme.dart';
+// import 'screens/auth_screen.dart';
 
 void main() {
-  runApp(const MyApp());
+  runApp(
+    ChangeNotifierProvider(create: (_) => ThemeProvider(), child: MyApp()),
+  );
 }
 
 class MyApp extends StatelessWidget {
-  const MyApp({Key? key}) : super(key: key);
+  const MyApp({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Note App',
-      theme: ThemeData(
-        primarySwatch: Colors.blue,
-      ),
-      home: const NotesHomePage(),
+    return Consumer<ThemeProvider>(
+      builder: (context, themeProvider, child) {
+        return MaterialApp(
+          title: 'GreenScribe',
+          debugShowCheckedModeBanner: false,
+          theme: AppTheme.lightTheme,
+          darkTheme: AppTheme.darkTheme,
+          themeMode: themeProvider.themeMode,
+          home: SplashScreen(),
+        );
+      },
     );
   }
 }
 
-class NotesHomePage extends StatefulWidget {
-  const NotesHomePage({Key? key}) : super(key: key);
+class ThemeProvider with ChangeNotifier {
+  ThemeMode _themeMode = ThemeMode.system;
 
-  @override
-  State<NotesHomePage> createState() => _NotesHomePageState();
-}
+  ThemeMode get themeMode => _themeMode;
 
-class _NotesHomePageState extends State<NotesHomePage> {
-  final List<String> notes = [];
+  ThemeProvider() {
+    _loadSavedTheme();
+  }
 
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('My Notes'),
-      ),
-      body: notes.isEmpty
-          ? const Center(
-              child: Text('No notes yet. Create one!'),
-            )
-          : ListView.builder(
-              itemCount: notes.length,
-              itemBuilder: (context, index) {
-                return ListTile(
-                  title: Text(notes[index]),
-                  trailing: IconButton(
-                    icon: const Icon(Icons.delete),
-                    onPressed: () {
-                      setState(() {
-                        notes.removeAt(index);
-                      });
-                    },
-                  ),
-                );
-              },
-            ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: () {
-          // Add new note
-        },
-        child: const Icon(Icons.add),
-      ),
-    );
+  Future<void> _loadSavedTheme() async {
+    final prefs = await SharedPreferences.getInstance();
+    final savedTheme =
+        prefs.getString('themeMode') ??
+        'system'; // Default to 'system' if not saved
+    print('Loaded theme: $savedTheme'); // Debug print
+    switch (savedTheme) {
+      case 'light':
+        _themeMode = ThemeMode.light;
+        break;
+      case 'dark':
+        _themeMode = ThemeMode.dark;
+        break;
+      default:
+        _themeMode = ThemeMode.system;
+    }
+    notifyListeners();
+  }
+
+  void toggleTheme(bool isDark) {
+    _themeMode = isDark ? ThemeMode.dark : ThemeMode.light;
+    print('Toggling theme to: $_themeMode'); // Debug print
+    _saveTheme();
+    notifyListeners();
+  }
+
+  Future<void> _saveTheme() async {
+    final prefs = await SharedPreferences.getInstance();
+    final themeString = _themeMode == ThemeMode.light
+        ? 'light'
+        : (_themeMode == ThemeMode.dark ? 'dark' : 'system');
+    await prefs.setString('themeMode', themeString);
+    print('Saved theme: $themeString'); // Debug print
   }
 }
