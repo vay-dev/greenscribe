@@ -36,7 +36,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 fontSize: 32.0,
                 color: isDark
                     ? Colors.white
-                    : const Color.fromARGB(221, 233, 53, 53),
+                    : const Color.fromARGB(221, 0, 0, 0),
               ),
             ),
             SizedBox(height: 40),

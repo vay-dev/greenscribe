@@ -1,5 +1,6 @@
 // import 'package:dummy_app/screens/home_screen.dart';
 import 'package:dummy_app/screens/splash_screen.dart';
+import 'package:dummy_app/services/api_service.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -7,6 +8,8 @@ import 'theme/app_theme.dart';
 // import 'screens/auth_screen.dart';
 
 void main() {
+  final api = ApiService();
+  print('API Base URL: ${api.dio.options.baseUrl}'); // Debug print
   runApp(
     ChangeNotifierProvider(create: (_) => ThemeProvider(), child: MyApp()),
   );
