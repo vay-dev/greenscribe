@@ -1,7 +1,6 @@
 import 'package:dummy_app/screens/onboarding/onboarding_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import './home_screen.dart';
 import '../main.dart'; // To access ThemeProvider
 
 class SplashScreen extends StatefulWidget {
@@ -17,7 +16,8 @@ class _SplashScreenState extends State<SplashScreen> {
     super.initState();
 
     Future.delayed(const Duration(seconds: 2), () {
-      final themeProvider = Provider.of<ThemeProvider>(
+      Provider.of<ThemeProvider>(
+        // ignore: use_build_context_synchronously
         context,
         listen: false,
       );
