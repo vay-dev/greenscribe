@@ -5,13 +5,26 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'theme/app_theme.dart';
+import './providers/auth_provider.dart';
 // import 'screens/auth_screen.dart';
 
 void main() {
   final api = ApiService();
-  print('API Base URL: ${api.dio.options.baseUrl}'); // Debug print
+  print(
+    'API Base URL: ${api.dio.options.baseUrl}',
+  ); // Debug print
   runApp(
-    ChangeNotifierProvider(create: (_) => ThemeProvider(), child: MyApp()),
+    MultiProvider(
+      providers: [
+        ChangeNotifierProvider(
+          create: (_) => ThemeProvider(),
+        ),
+        ChangeNotifierProvider(
+          create: (_) => AuthProvider()..loadToken(),
+        ),
+      ],
+      child: const MyApp(),
+    ),
   );
 }
 
@@ -74,7 +87,9 @@ class ThemeProvider with ChangeNotifier {
     final prefs = await SharedPreferences.getInstance();
     final themeString = _themeMode == ThemeMode.light
         ? 'light'
-        : (_themeMode == ThemeMode.dark ? 'dark' : 'system');
+        : (_themeMode == ThemeMode.dark
+              ? 'dark'
+              : 'system');
     await prefs.setString('themeMode', themeString);
     print('Saved theme: $themeString'); // Debug print
   }
